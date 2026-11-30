@@ -12,6 +12,8 @@ use crate::error::{Context as _, Error, ErrorKind};
 use crate::{render, style};
 use crate::{Alignment, Context, Element, Mm, Position, RenderResult, Rotation, Scale, Size};
 
+use printpdf::ImageRotation;
+
 /// An image to embed in the PDF.
 ///
 /// *Only available if the `images` feature is enabled.*
@@ -223,7 +225,10 @@ impl Element for Image {
         position += bb_origin;
 
         // Insert/render the image with the overridden/calculated position.
-        area.add_image(&self.data, position, self.scale, self.rotation, self.dpi);
+        area.add_image(&self.data, position, self.scale, ImageRotation{
+            angle_ccw_degrees: self.rotation.degrees,
+            ..Default::default()
+        }, self.dpi);
 
         // Always false as we can't safely do this unless we want to try to do "sub-images".
         // This is technically possible with the `image` package, but it is potentially more

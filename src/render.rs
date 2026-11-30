@@ -29,7 +29,9 @@ use crate::style::{Color, LineStyle, Style};
 use crate::{Margins, Mm, Position, Size};
 
 #[cfg(feature = "images")]
-use crate::{Rotation, Scale};
+use crate::Scale;
+#[cfg(feature = "images")]
+use printpdf::{ImageTransform, ImageRotation};
 
 /// A position relative to the top left corner of a layer.
 struct LayerPosition(Position);
@@ -325,19 +327,21 @@ impl<'p> Layer<'p> {
         image: &image::DynamicImage,
         position: LayerPosition,
         scale: Scale,
-        rotation: Rotation,
+        rotation: ImageRotation,
         dpi: Option<f64>,
     ) {
         let dynamic_image = printpdf::Image::from_dynamic_image(image);
         let position = self.transform_position(position);
         dynamic_image.add_to_layer(
             self.data.layer.clone(),
-            Some(position.x.into()),
-            Some(position.y.into()),
-            rotation.into(),
-            Some(scale.x),
-            Some(scale.y),
-            dpi,
+            ImageTransform {
+                translate_x: Some(position.x.into()),
+                translate_y: Some(position.y.into()),
+                rotate: rotation.into(),
+                scale_x: Some(scale.x),
+                scale_y: Some(scale.y),
+                dpi,
+            }
         );
     }
 
@@ -569,7 +573,7 @@ impl<'p> Area<'p> {
         image: &image::DynamicImage,
         position: Position,
         scale: Scale,
-        rotation: Rotation,
+        rotation: ImageRotation,
         dpi: Option<f64>,
     ) {
         self.layer

@@ -85,6 +85,7 @@ impl error::Error for Error {
             ErrorKind::PdfError(err) => Some(err),
             ErrorKind::PdfIndexError(err) => Some(err),
             ErrorKind::RusttypeError(err) => Some(err),
+            ErrorKind::PdfFaceParsingError(err) => Some(err),
             #[cfg(feature = "images")]
             ErrorKind::ImageError(err) => Some(err),
         }
@@ -111,6 +112,8 @@ pub enum ErrorKind {
     PdfError(printpdf::PdfError),
     /// An error caused by an invalid index in `printpdf`.
     PdfIndexError(printpdf::IndexError),
+    /// An error caused by face parsing in `owned_ttf_parser`.
+    PdfFaceParsingError(owned_ttf_parser::FaceParsingError),
     /// An error caused by `rusttype`.
     RusttypeError(rusttype::Error),
     /// An error caused by `image`.
@@ -130,7 +133,7 @@ impl From<printpdf::Error> for ErrorKind {
     fn from(error: printpdf::Error) -> ErrorKind {
         match error {
             printpdf::Error::Io(err) => err.into(),
-            printpdf::Error::Rusttype(err) => err.into(),
+            printpdf::Error::FaceParsing(err) => err.into(),
             printpdf::Error::Pdf(err) => err.into(),
             printpdf::Error::Index(err) => err.into(),
         }
@@ -140,6 +143,12 @@ impl From<printpdf::Error> for ErrorKind {
 impl From<printpdf::IndexError> for ErrorKind {
     fn from(error: printpdf::IndexError) -> ErrorKind {
         ErrorKind::PdfIndexError(error)
+    }
+}
+
+impl From<owned_ttf_parser::FaceParsingError> for ErrorKind {
+    fn from(error: owned_ttf_parser::FaceParsingError) -> ErrorKind {
+        ErrorKind::PdfFaceParsingError(error)
     }
 }
 
